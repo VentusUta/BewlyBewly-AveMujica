@@ -68,6 +68,7 @@ describe('resolveBewlyFontFamily and setupFonts', () => {
   afterEach(() => {
     scope?.stop()
     scope = null
+    delete (document as { fonts?: unknown }).fonts
     document.documentElement.removeAttribute('lang')
     document.documentElement.style.cssText = ''
     document.documentElement.querySelectorAll('style').forEach(el => el.remove())
@@ -82,6 +83,41 @@ describe('resolveBewlyFontFamily and setupFonts', () => {
     expect(resolveBewlyFontFamily('custom', 'Inter, sans-serif')).toBe('Inter, sans-serif')
     expect(resolveBewlyFontFamily('custom', '   ')).toBeUndefined()
     expect(resolveBewlyFontFamily('default', 'Inter')).toBeUndefined()
+  })
+
+  it('builds scoped danmaku font CSS with safe --bew-fonts-default fallback', async () => {
+    const { buildDanmakuFontCSS } = await import('~/contentScripts/fonts')
+
+    const overrideCSS = buildDanmakuFontCSS('override', '')
+    expect(overrideCSS).toContain('.bewly-design :is(.bili-danmaku-x-dm, .bili-danmaku-x-dm-vip, .bili-danmaku-x-high-text, .bpx-player-adv-dm-wrap pre)')
+    expect(overrideCSS).toContain('font-family: var(--bew-font-family, var(--bew-fonts-default)), var(--bew-fonts-default) !important;')
+
+    const customCSS = buildDanmakuFontCSS('custom', 'Noto Sans')
+    expect(customCSS).toContain('font-family: Noto Sans, var(--bew-fonts-default) !important;')
+
+    const emptyCustomCSS = buildDanmakuFontCSS('custom', '   ')
+    expect(emptyCustomCSS).toContain('font-family: var(--bew-fonts-default) !important;')
+    expect(emptyCustomCSS).not.toContain('font-family: ,')
+
+    expect(buildDanmakuFontCSS('default', 'Noto Sans')).toBeNull()
+  })
+
+  it('preloads CJKPunctuation-BewlyInternalResource for recommended fonts', async () => {
+    const loadMock = vi.fn().mockResolvedValue([])
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: { load: loadMock },
+    })
+
+    const { settings } = await import('~/logic')
+    const { setupFonts } = await import('~/contentScripts/fonts')
+    await settings.ready
+
+    settings.value.customizeFont = 'recommend-new'
+    scope = effectScope(true)
+    scope.run(() => setupFonts())
+
+    expect(loadMock).toHaveBeenCalledWith('1em "CJKPunctuation-BewlyInternalResource"', '·—')
   })
 
   it('never modifies or fights host <html lang>', async () => {

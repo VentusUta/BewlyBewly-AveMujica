@@ -107,15 +107,41 @@ export function resolveBewlyFontFamily(customizeFont: Settings['customizeFont'],
   return undefined
 }
 
+const DANMAKU_FONT_SELECTOR = '.bewly-design :is(.bili-danmaku-x-dm, .bili-danmaku-x-dm-vip, .bili-danmaku-x-high-text, .bpx-player-adv-dm-wrap pre)'
+
+export function buildDanmakuFontCSS(danmakuFont: Settings['danmakuFont'], danmakuFontFamily: string): string | null {
+  if (danmakuFont === 'override') {
+    return `
+      ${DANMAKU_FONT_SELECTOR} {
+        font-family: var(--bew-font-family, var(--bew-fonts-default)), var(--bew-fonts-default) !important;
+      }
+    `
+  }
+
+  if (danmakuFont === 'custom') {
+    const customFont = danmakuFontFamily.trim()
+    const fontFamily = customFont
+      ? `${customFont}, var(--bew-fonts-default)`
+      : 'var(--bew-fonts-default)'
+    return `
+      ${DANMAKU_FONT_SELECTOR} {
+        font-family: ${fontFamily} !important;
+      }
+    `
+  }
+
+  return null
+}
+
 const preloadedFonts: Partial<Record<Settings['customizeFont'], [font: string, text?: string][]>> = {
   'recommend': [
-    ['1em "MiddleDotFont-BewlyInternalResource"', '·'],
+    ['1em "CJKPunctuation-BewlyInternalResource"', '·—'],
     ['1em "OldRoboto-BewlyInternalResource"'],
     ['500 1em "OldRoboto-BewlyInternalResource"'],
     ['1em "ShangguSansSCVF-BewlyInternalResource"'],
   ],
   'recommend-new': [
-    ['1em "MiddleDotFont-BewlyInternalResource"', '·'],
+    ['1em "CJKPunctuation-BewlyInternalResource"', '·—'],
     ['1em "OldRoboto-BewlyInternalResource"'],
     ['500 1em "OldRoboto-BewlyInternalResource"'],
     ['1em "EliksiroSans-BewlyInternalResource"'],
