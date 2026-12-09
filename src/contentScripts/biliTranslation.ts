@@ -25,13 +25,17 @@ function translateVideoInfo(lang: BiliTranslationLang) {
     if (!translated)
       return
     const titleEl = document.querySelector<HTMLElement>('h1.video-title')
-    if (titleEl && titleEl.textContent !== translated.title) {
-      titleEl.textContent = translated.title
-      titleEl.title = translated.title
+    if (titleEl) {
+      if (titleEl.textContent !== translated.title) {
+        titleEl.textContent = translated.title
+        titleEl.title = translated.title
+      }
+      if (titleEl.lang !== lang)
+        titleEl.lang = lang
     }
     const descContainer = document.querySelector('.basic-desc-info')
     if (descContainer)
-      applyTranslatedDesc(descContainer, translated.desc)
+      applyTranslatedDesc(descContainer, translated.desc, lang)
   }
 
   const load = async () => {
@@ -40,6 +44,10 @@ function translateVideoInfo(lang: BiliTranslationLang) {
       return
     currentBvid = bvid
     translated = null
+    observer?.disconnect()
+    observer = null
+    document.querySelector<HTMLElement>('h1.video-title')?.removeAttribute('lang')
+    document.querySelector<HTMLElement>('.basic-desc-info')?.removeAttribute('lang')
 
     const key = await loadWbiMixinKey()
     if (!key)
@@ -57,8 +65,9 @@ function translateVideoInfo(lang: BiliTranslationLang) {
     setTimeout(() => abort.abort(), 15_000)
     const container = await queryDomUntilFound('.video-info-container', 200, abort)
     abort.abort()
+    if (bvid !== currentBvid)
+      return
     const descContainer = document.querySelector('.basic-desc-info')
-    observer?.disconnect()
     observer = new MutationObserver(apply)
     for (const el of [container, descContainer]) {
       if (el)

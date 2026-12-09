@@ -4,9 +4,10 @@ import type { InfiniteLoadResult } from '~/composables/useInfiniteList'
 import { useInfiniteList } from '~/composables/useInfiniteList'
 import { getBiliTranslationParams } from '~/contentScripts/biliTranslation'
 import type { GridLayoutType } from '~/logic'
+import { settings } from '~/logic'
 import type { List as VideoItem, TrendingResult } from '~/models/video/trending'
 import api from '~/utils/api'
-import { getTranslatedTitle } from '~/utils/biliTranslation'
+import { getTranslatedTitle, getTranslatedTitleLang } from '~/utils/biliTranslation'
 
 // https://github.com/starknt/BewlyBewly/blob/fad999c2e482095dc3840bb291af53d15ff44130/src/contentScripts/views/Home/components/ForYou.vue#L16
 interface VideoElement {
@@ -135,6 +136,7 @@ defineExpose({ initData })
           id: Number(video.item.aid),
           duration: video.item.duration,
           title: getTranslatedTitle(video.item),
+          titleLang: getTranslatedTitleLang(video.item, settings.biliTranslation),
           desc: video.item.desc,
           cover: video.item.pic,
           author: {

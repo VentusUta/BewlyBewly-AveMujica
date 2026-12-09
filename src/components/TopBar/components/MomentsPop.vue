@@ -400,11 +400,12 @@ defineExpose({
               <ALink
                 :href="moment.authorJumpUrl"
                 type="topBar"
+                lang="zh-CN"
                 font-bold
               >
                 {{ moment.author }}
               </ALink>
-              <div overflow-hidden text-ellipsis break-anywhere>
+              <div overflow-hidden text-ellipsis break-anywhere lang="zh-CN">
                 {{ moment.title }}
               </div>
               <div

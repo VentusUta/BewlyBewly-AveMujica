@@ -328,7 +328,7 @@ function isMusic(item: FavoriteResource) {
               :style="{ background: item.id === selectedCategory?.id ? 'rgba(255,255,255,.35)' : '', pointerEvents: isFullPageLoading ? 'none' : 'auto' }"
               @click="changeCategory(item)"
             >
-              <span>{{ item.title }}</span> <span ml-2 color-white color-opacity-60>{{ item.media_count }}</span>
+              <span lang="zh-CN">{{ item.title }}</span> <span ml-2 color-white color-opacity-60>{{ item.media_count }}</span>
             </li>
           </ul>
         </main>

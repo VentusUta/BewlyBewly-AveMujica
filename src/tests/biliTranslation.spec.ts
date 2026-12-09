@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { applyTranslatedDesc, canTranslateUserContent, getBiliLocaleJson, getBiliLocaleParams, getTranslatedTitle, resolveBiliTranslation, rewriteBiliRequestUrl } from '~/utils/biliTranslation'
+import { applyTranslatedDesc, canTranslateUserContent, DEFAULT_BILI_CONTENT_LANG, getBiliLocaleJson, getBiliLocaleParams, getTranslatedTitle, getTranslatedTitleLang, resolveBiliTranslation, rewriteBiliRequestUrl } from '~/utils/biliTranslation'
 import { signWbiQuery } from '~/utils/wbi'
 
 const MIXIN_KEY = 'ea1db124af3c7062474693fa704f4ff8'
@@ -38,6 +38,21 @@ describe('getTranslatedTitle', () => {
     expect(getTranslatedTitle({ title: '原文', translate_status: 'translated', translated_title: 'Translated' })).toBe('Translated')
     expect(getTranslatedTitle({ title: '原文', translate_status: 'origin', translated_title: '' })).toBe('原文')
     expect(getTranslatedTitle({ title: '原文' })).toBe('原文')
+  })
+})
+
+describe('getTranslatedTitleLang', () => {
+  it('returns the translation language only when the title was actually translated', () => {
+    const translated = { title: '原文', translate_status: 'translated', translated_title: 'Translated' }
+    expect(getTranslatedTitleLang(translated, 'en')).toBe('en')
+    expect(getTranslatedTitleLang(translated, 'zh-Hant')).toBe('zh-Hant')
+    expect(getTranslatedTitleLang(translated, 'original')).toBe(DEFAULT_BILI_CONTENT_LANG)
+  })
+
+  it('falls back to zh-CN when the API returned an untranslated title', () => {
+    expect(getTranslatedTitleLang({ title: '原文', translate_status: 'origin', translated_title: '' }, 'en')).toBe(DEFAULT_BILI_CONTENT_LANG)
+    expect(getTranslatedTitleLang({ title: '原文', translate_status: 'translated', translated_title: '' }, 'en')).toBe(DEFAULT_BILI_CONTENT_LANG)
+    expect(getTranslatedTitleLang({ title: '原文' }, 'zh-Hant')).toBe(DEFAULT_BILI_CONTENT_LANG)
   })
 })
 
@@ -108,32 +123,35 @@ describe('applyTranslatedDesc', () => {
     { raw_text: ' suggestion, but my BV1skp96XESz can destroy 150 solids, see https://example.com/a?b=1，好', type: 1 },
   ]
 
-  it('replaces the text segments and keeps mentions as they are', () => {
+  it('replaces the text segments, sets lang when given, and keeps mentions as they are', () => {
     const container = render()
-    applyTranslatedDesc(container, segments)
+    applyTranslatedDesc(container, segments, 'en')
     const [first, mention, last] = [...container.children]
     expect(first.textContent).toBe('Evil')
     expect(mention.textContent).toBe('@路过的黑熊 ')
     expect(mention.getAttribute('href')).toBe('//space.bilibili.com/22629064')
     expect(last.textContent).toBe(segments[2].raw_text)
     expect([...last.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['//www.bilibili.com/video/BV1skp96XESz/', 'https://example.com/a?b=1'])
+    expect(container.getAttribute('lang')).toBe('en')
   })
 
   it('does nothing more when applied again', () => {
     const container = render()
-    applyTranslatedDesc(container, segments)
+    applyTranslatedDesc(container, segments, 'en')
     const html = container.innerHTML
-    applyTranslatedDesc(container, segments)
+    applyTranslatedDesc(container, segments, 'en')
     expect(container.innerHTML).toBe(html)
+    expect(container.getAttribute('lang')).toBe('en')
   })
 
   it.each([
     ['fewer segments', segments.slice(0, 2)],
     ['a text segment where a mention is', [segments[0], { raw_text: 'x', type: 1 }, segments[2]]],
-  ])('keeps the original when given %s', (_, mismatched) => {
+  ])('keeps the original and leaves lang unset when given %s', (_, mismatched) => {
     const container = render()
     const html = container.innerHTML
-    applyTranslatedDesc(container, mismatched)
+    applyTranslatedDesc(container, mismatched, 'en')
     expect(container.innerHTML).toBe(html)
+    expect(container.hasAttribute('lang')).toBe(false)
   })
 })

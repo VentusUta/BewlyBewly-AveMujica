@@ -204,7 +204,7 @@ function deleteWatchLaterItem(index: number, aid: number) {
             </div>
 
             <!-- Description -->
-            <div min-w-0>
+            <div min-w-0 lang="zh-CN">
               <h3
                 class="keep-two-lines"
                 overflow="hidden"
