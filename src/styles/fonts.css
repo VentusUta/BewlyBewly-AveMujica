@@ -28,6 +28,32 @@
   --bew-fonts-recommend-new:
     CJKPunctuation-BewlyInternalResource, OldRoboto-BewlyInternalResource, EliksiroSans-BewlyInternalResource,
     var(--bew-fonts-fallback);
+
+  --bew-fonts-default: var(--bew-fonts-mandarin-cn);
+}
+
+:root.bewly-design:lang(en),
+.bewly-wrapper:lang(en) {
+  --bew-fonts-default: var(--bew-fonts-english);
+}
+
+:root.bewly-design:lang(zh),
+.bewly-wrapper:lang(zh) {
+  --bew-fonts-default: var(--bew-fonts-mandarin-cn);
+}
+
+:root.bewly-design:lang(zh-TW),
+:root.bewly-design:lang(zh-Hant),
+.bewly-wrapper:lang(zh-TW),
+.bewly-wrapper:lang(zh-Hant) {
+  --bew-fonts-default: var(--bew-fonts-mandarin-tw);
+}
+
+:root.bewly-design:lang(zh-HK),
+:root.bewly-design:lang(yue),
+.bewly-wrapper:lang(zh-HK),
+.bewly-wrapper:lang(yue) {
+  --bew-fonts-default: var(--bew-fonts-cantonese);
 }
 
 .bewly-wrapper,
@@ -42,64 +68,19 @@
   }
 }
 
-:lang(en) .bewly-wrapper,
-:lang(en).bewly-design,
+.bewly-wrapper,
+:root.bewly-design,
 /* Do not change the danmaku font because the Bilibili video player can change the font of danmaku */
-:lang(en).bewly-design *:not(.bili-danmaku-x-dm),
+:root.bewly-design *:not(.bili-danmaku-x-dm),
 /* 热搜点评 */
-:lang(en).bewly-design .base-video-sections-v1 .video-sections-head_first-line .first-line-left .first-line-title,
+:root.bewly-design .base-video-sections-v1 .video-sections-head_first-line .first-line-left .first-line-title,
 /* 接下来播放 */
-:lang(en).bewly-design .recommend-list-v1 .rec-title,
+:root.bewly-design .recommend-list-v1 .rec-title,
 /* Font for the recommended video list on the right side of the video https://github.com/BewlyBewly/BewlyBewly/issues/1061 */
-:lang(en).bewly-design .card-box .info .title,
+:root.bewly-design .card-box .info .title,
 /* Search page video card title https://search.bilibili.com/all?keyword=test */
-:lang(en).bewly-design .bili-video-card .bili-video-card__info--tit {
-  font-family: var(--bew-font-family, var(--bew-fonts-english));
-}
-
-:lang(zh-CN) .bewly-wrapper,
-:lang(zh-CN).bewly-design,
-/* Do not change the danmaku font because the Bilibili video player can change the font of danmaku */
-:lang(zh-CN).bewly-design *:not(.bili-danmaku-x-dm),
-/* 热搜点评 */
-:lang(zh-CN).bewly-design .base-video-sections-v1 .video-sections-head_first-line .first-line-left .first-line-title,
-/* 接下来播放 */
-:lang(zh-CN).bewly-design .recommend-list-v1 .rec-title,
-/* Font for the recommended video list on the right side of the video https://github.com/BewlyBewly/BewlyBewly/issues/1061 */
-:lang(zh-CN).bewly-design .card-box .info .title,
-/* Search page video card title https://search.bilibili.com/all?keyword=test */
-:lang(zh-CN).bewly-design .bili-video-card .bili-video-card__info--tit {
-  font-family: var(--bew-font-family, var(--bew-fonts-mandarin-cn));
-}
-
-:lang(zh-TW) .bewly-wrapper,
-:lang(zh-TW).bewly-design,
-/* Do not change the danmaku font because the Bilibili video player can change the font of danmaku */
-:lang(zh-TW).bewly-design *:not(.bili-danmaku-x-dm),
-/* 热搜点评 */
-:lang(zh-TW).bewly-design .base-video-sections-v1 .video-sections-head_first-line .first-line-left .first-line-title,
-/* 接下来播放 */
-:lang(zh-TW).bewly-design .recommend-list-v1 .rec-title,
-/* Font for the recommended video list on the right side of the video https://github.com/BewlyBewly/BewlyBewly/issues/1061 */
-:lang(zh-TW).bewly-design .card-box .info .title,
-/* Search page video card title https://search.bilibili.com/all?keyword=test */
-:lang(zh-TW).bewly-design .bili-video-card .bili-video-card__info--tit {
-  font-family: var(--bew-font-family, var(--bew-fonts-mandarin-tw));
-}
-
-:lang(zh-HK) .bewly-wrapper,
-:lang(zh-HK).bewly-design,
-/* Do not change the danmaku font because the Bilibili video player can change the font of danmaku */
-:lang(zh-HK).bewly-design *:not(.bili-danmaku-x-dm),
-/* 热搜点评 */
-:lang(zh-HK).bewly-design .base-video-sections-v1 .video-sections-head_first-line .first-line-left .first-line-title,
-/* 接下来播放 */
-:lang(zh-HK).bewly-design .recommend-list-v1 .rec-title,
-/* Font for the recommended video list on the right side of the video https://github.com/BewlyBewly/BewlyBewly/issues/1061 */
-:lang(zh-HK).bewly-design .card-box .info .title,
-/* Search page video card title https://search.bilibili.com/all?keyword=test */
-:lang(zh-HK).bewly-design .bili-video-card .bili-video-card__info--tit {
-  font-family: var(--bew-font-family, var(--bew-fonts-cantonese));
+:root.bewly-design .bili-video-card .bili-video-card__info--tit {
+  font-family: var(--bew-font-family, var(--bew-fonts-default));
 }
 
 .bewly-design :is(.bili-subtitle-x-subtitle-panel-text, .bili-subtitle-x-subtitle-rawmeat-text) {
