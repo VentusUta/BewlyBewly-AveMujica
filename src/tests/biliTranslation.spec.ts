@@ -35,24 +35,23 @@ describe('getBiliLocaleJson', () => {
 
 describe('getTranslatedTitle', () => {
   it('prefers the translated title only when it was translated', () => {
-    expect(getTranslatedTitle({ title: '原文', translate_status: 'translated', translated_title: 'Translated' })).toBe('Translated')
-    expect(getTranslatedTitle({ title: '原文', translate_status: 'origin', translated_title: '' })).toBe('原文')
-    expect(getTranslatedTitle({ title: '原文' })).toBe('原文')
+    expect(getTranslatedTitle({ title: '字幕君交流场所', translate_status: 'translated', translated_title: 'Subtitle Team Communication Area' })).toBe('Subtitle Team Communication Area')
+    expect(getTranslatedTitle({ title: '字幕君交流场所', translate_status: 'origin', translated_title: '' })).toBe('字幕君交流场所')
+    expect(getTranslatedTitle({ title: '字幕君交流场所' })).toBe('字幕君交流场所')
   })
 })
 
 describe('getTranslatedTitleLang', () => {
   it('returns the translation language only when the title was actually translated', () => {
-    const translated = { title: '原文', translate_status: 'translated', translated_title: 'Translated' }
-    expect(getTranslatedTitleLang(translated, 'en')).toBe('en')
-    expect(getTranslatedTitleLang(translated, 'zh-Hant')).toBe('zh-Hant')
-    expect(getTranslatedTitleLang(translated, 'original')).toBe(DEFAULT_BILI_CONTENT_LANG)
+    expect(getTranslatedTitleLang({ title: '字幕君交流场所', translate_status: 'translated', translated_title: 'Subtitle Team Communication Area' }, 'en')).toBe('en')
+    expect(getTranslatedTitleLang({ title: '字幕君交流场所', translate_status: 'translated', translated_title: '字幕君交流場所' }, 'zh-Hant')).toBe('zh-Hant')
+    expect(getTranslatedTitleLang({ title: '字幕君交流场所', translate_status: 'translated', translated_title: 'Subtitle Team Communication Area' }, 'original')).toBe(DEFAULT_BILI_CONTENT_LANG)
   })
 
   it('falls back to zh-CN when the API returned an untranslated title', () => {
-    expect(getTranslatedTitleLang({ title: '原文', translate_status: 'origin', translated_title: '' }, 'en')).toBe(DEFAULT_BILI_CONTENT_LANG)
-    expect(getTranslatedTitleLang({ title: '原文', translate_status: 'translated', translated_title: '' }, 'en')).toBe(DEFAULT_BILI_CONTENT_LANG)
-    expect(getTranslatedTitleLang({ title: '原文' }, 'zh-Hant')).toBe(DEFAULT_BILI_CONTENT_LANG)
+    expect(getTranslatedTitleLang({ title: '字幕君交流场所', translate_status: 'origin', translated_title: '' }, 'en')).toBe(DEFAULT_BILI_CONTENT_LANG)
+    expect(getTranslatedTitleLang({ title: '字幕君交流场所', translate_status: 'translated', translated_title: '' }, 'en')).toBe(DEFAULT_BILI_CONTENT_LANG)
+    expect(getTranslatedTitleLang({ title: '字幕君交流场所' }, 'zh-Hant')).toBe(DEFAULT_BILI_CONTENT_LANG)
   })
 })
 
@@ -114,24 +113,24 @@ describe('applyTranslatedDesc', () => {
   const render = () => {
     const container = document.createElement('div')
     container.className = 'basic-desc-info'
-    container.innerHTML = '<span class="desc-info-text">邪恶的</span><a class="mention-user" href="//space.bilibili.com/22629064">@路过的黑熊 </a><span class="desc-info-text"> 提出的邪恶的建议，但是我的<a href="//www.bilibili.com/video/BV1skp96XESz/">BV1skp96XESz</a>每分钟可以销毁150固体</span>'
+    container.innerHTML = '<span class="desc-info-text">来自</span><a class="mention-user" href="//space.bilibili.com/2">@碧诗 </a><span class="desc-info-text"> 的<a href="//www.bilibili.com/video/BV1xx411c7mD/">BV1xx411c7mD</a>（字幕君交流场所）</span>'
     return container
   }
   const segments = [
-    { raw_text: 'Evil', type: 1 },
-    { raw_text: 'A passing black bear', type: 2 },
-    { raw_text: ' suggestion, but my BV1skp96XESz can destroy 150 solids, see https://example.com/a?b=1，好', type: 1 },
+    { raw_text: 'From', type: 1 },
+    { raw_text: 'bishi', type: 2 },
+    { raw_text: ' BV1xx411c7mD (Subtitle Team Communication Area), see https://example.com/a?b=1，好', type: 1 },
   ]
 
   it('replaces the text segments, sets lang when given, and keeps mentions as they are', () => {
     const container = render()
     applyTranslatedDesc(container, segments, 'en')
     const [first, mention, last] = [...container.children]
-    expect(first.textContent).toBe('Evil')
-    expect(mention.textContent).toBe('@路过的黑熊 ')
-    expect(mention.getAttribute('href')).toBe('//space.bilibili.com/22629064')
+    expect(first.textContent).toBe('From')
+    expect(mention.textContent).toBe('@碧诗 ')
+    expect(mention.getAttribute('href')).toBe('//space.bilibili.com/2')
     expect(last.textContent).toBe(segments[2].raw_text)
-    expect([...last.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['//www.bilibili.com/video/BV1skp96XESz/', 'https://example.com/a?b=1'])
+    expect([...last.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['//www.bilibili.com/video/BV1xx411c7mD/', 'https://example.com/a?b=1'])
     expect(container.getAttribute('lang')).toBe('en')
   })
 
