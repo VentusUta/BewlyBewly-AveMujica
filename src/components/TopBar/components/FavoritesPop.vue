@@ -191,6 +191,7 @@ defineExpose({
             v-for="item in favoriteCategories"
             :key="item.id"
             :class="activatedMediaId === item.id ? 'activated-category' : ''"
+            lang="zh-CN"
             p="y-2 x-6"
             cursor="pointer"
             transition="~ duration-300"
@@ -273,7 +274,7 @@ defineExpose({
               </div>
 
               <!-- Description -->
-              <div min-w-0>
+              <div min-w-0 lang="zh-CN">
                 <h3
                   class="keep-two-lines"
                 >

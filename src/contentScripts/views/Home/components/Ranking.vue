@@ -8,7 +8,7 @@ import { settings } from '~/logic'
 import type { List as RankingVideoItem, RankingResult } from '~/models/video/ranking'
 import type { List as RankingPgcItem, RankingPgcResult } from '~/models/video/rankingPgc'
 import api from '~/utils/api'
-import { getTranslatedTitle } from '~/utils/biliTranslation'
+import { getTranslatedTitle, getTranslatedTitleLang } from '~/utils/biliTranslation'
 
 import type { RankingType } from '../types'
 
@@ -194,6 +194,7 @@ defineExpose({ initData })
             id: Number(video.aid),
             duration: video.duration,
             title: getTranslatedTitle(video),
+            titleLang: getTranslatedTitleLang(video, settings.biliTranslation),
             desc: video.desc,
             cover: video.pic,
             author: {

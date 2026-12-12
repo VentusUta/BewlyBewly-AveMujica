@@ -3,6 +3,7 @@ import { signWbiQuery } from './wbi'
 export const BILI_TRANSLATION_LANGS = ['zh-Hant', 'en'] as const
 export type BiliTranslationLang = typeof BILI_TRANSLATION_LANGS[number]
 export type BiliTranslationSetting = 'original' | BiliTranslationLang
+export const DEFAULT_BILI_CONTENT_LANG = 'zh-CN'
 
 export function resolveBiliTranslation(setting: string): BiliTranslationLang | null {
   return (BILI_TRANSLATION_LANGS as readonly string[]).includes(setting) ? setting as BiliTranslationLang : null
@@ -27,8 +28,17 @@ interface TranslatableItem {
   translated_title?: string
 }
 
+function isTranslatedTitle(item: TranslatableItem): boolean {
+  return item.translate_status === 'translated' && Boolean(item.translated_title)
+}
+
 export function getTranslatedTitle(item: TranslatableItem): string {
-  return item.translate_status === 'translated' && item.translated_title ? item.translated_title : item.title
+  return isTranslatedTitle(item) ? item.translated_title! : item.title
+}
+
+export function getTranslatedTitleLang(item: TranslatableItem, setting: string): string {
+  const lang = resolveBiliTranslation(setting)
+  return lang && isTranslatedTitle(item) ? lang : DEFAULT_BILI_CONTENT_LANG
 }
 
 export interface DescSegment {
@@ -52,7 +62,7 @@ function linkifyText(text: string): (string | Node)[] {
   return parts
 }
 
-export function applyTranslatedDesc(container: Element, segments: DescSegment[]) {
+export function applyTranslatedDesc(container: Element, segments: DescSegment[], lang?: BiliTranslationLang) {
   const nodes = [...container.children].filter(el => el.matches('span.desc-info-text, a.mention-user'))
   if (nodes.length !== segments.length || nodes.some((el, i) => el.matches('a.mention-user') !== (segments[i].type === 2)))
     return
@@ -60,6 +70,8 @@ export function applyTranslatedDesc(container: Element, segments: DescSegment[])
     if (segments[i].type !== 2 && el.textContent !== segments[i].raw_text)
       el.replaceChildren(...linkifyText(segments[i].raw_text))
   })
+  if (lang && container.getAttribute('lang') !== lang)
+    container.setAttribute('lang', lang)
 }
 
 const UI_TEXT_REQUEST_PATH = /^\/x\/v2\/reply\/subject\/description$/

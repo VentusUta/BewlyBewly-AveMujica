@@ -5,6 +5,7 @@ export interface Video {
   duration?: number
   durationStr?: string
   title: string
+  titleLang?: string
   desc?: string
   cover: string
 

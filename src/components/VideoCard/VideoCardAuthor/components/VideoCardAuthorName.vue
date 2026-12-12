@@ -21,7 +21,7 @@ defineProps<{
       <span v-if="Array.isArray(author) && author.length > 1">
         {{ $t('video_card.group_contribution', { firstAuthor: author[0].name, num: author.length }) }}
       </span>
-      <span v-else>
+      <span v-else lang="zh-CN">
         {{ Array.isArray(author) ? author[0].name : author?.name }}
       </span>
     </span>

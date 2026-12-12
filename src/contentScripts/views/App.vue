@@ -12,14 +12,21 @@ import { settings } from '~/logic'
 import type { DockItem } from '~/stores/mainStore'
 import { useMainStore } from '~/stores/mainStore'
 import { useSettingsStore } from '~/stores/settingsStore'
+import { toBcp47Lang } from '~/utils/lang'
 import { isHomePage, isInIframe, isLivePage, isNotificationPage, isVideoOrBangumiPage, openLinkToNewTab, queryDomUntilFound, scrollToTop } from '~/utils/main'
 import { initUrlCleaner } from '~/utils/urlCleaner'
 
+import { resolveBewlyFontFamily } from '../fonts'
 import { setupNecessarySettingsWatchers } from './necessarySettingsWatchers'
 
 const mainStore = useMainStore()
 const settingsStore = useSettingsStore()
 const { isDark } = useDark()
+const bewlyLang = computed(() => toBcp47Lang(settings.value.language))
+const bewlyWrapperStyle = computed(() => {
+  const fontFamily = resolveBewlyFontFamily(settings.value.customizeFont, settings.value.fontFamily)
+  return fontFamily ? { '--bew-font-family': fontFamily } : undefined
+})
 const [showSettings, toggleSettings] = useToggle(false)
 const toast = useToast()
 
@@ -492,6 +499,8 @@ document.head.appendChild(removeLeftQuoteIndent)
     ref="mainAppRef"
     class="bewly-wrapper"
     :class="{ dark: isDark }"
+    :lang="bewlyLang"
+    :style="bewlyWrapperStyle"
     text="$bew-text-1 size-$bew-base-font-size"
   >
     <!-- Background -->

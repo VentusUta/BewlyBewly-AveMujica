@@ -5,6 +5,8 @@ import { accessKey, settings } from '~/logic'
 import { useSessionStore } from '~/stores/sessionStore'
 import { injectCSS, isLivePage } from '~/utils/main'
 
+import { buildDanmakuFontCSS } from '../fonts'
+
 export function setupNecessarySettingsWatchers() {
   const { locale } = useI18n()
   const session = useSessionStore()
@@ -40,39 +42,21 @@ export function setupNecessarySettingsWatchers() {
 
   let danmakuFontStyleEl: HTMLStyleElement | null = null
   watch(
-    [() => settings.value.danmakuFont, () => settings.value.danmakuFontFamily],
+    [
+      () => settings.value.danmakuFont,
+      () => settings.value.danmakuFontFamily,
+      () => settings.value.adaptToOtherPageStyles,
+    ],
     () => {
-      let fallbackFontFamily = ''
-      if (locale.value === LanguageType.Mandarin_CN) {
-        fallbackFontFamily = 'var(--bew-fonts-mandarin-cn)'
-      }
-      else if (locale.value === LanguageType.Mandarin_TW) {
-        fallbackFontFamily = 'var(--bew-fonts-mandarin-tw)'
-      }
-      else if (locale.value === LanguageType.Cantonese) {
-        fallbackFontFamily = 'var(--bew-fonts-cantonese)'
-      }
-      else {
-        fallbackFontFamily = 'var(--bew-fonts-english)'
-      }
+      danmakuFontStyleEl?.remove()
+      danmakuFontStyleEl = null
 
-      if (settings.value.danmakuFont === 'override') {
-        danmakuFontStyleEl = injectCSS(`
-          .bewly-design .bili-danmaku-x-dm, .bili-danmaku-x-dm-vip, .bili-danmaku-x-high-text, .bpx-player-adv-dm-wrap pre  {
-            font-family: var(--bew-font-family), ${fallbackFontFamily} !important;
-          }
-        `)
-      }
-      else if (settings.value.danmakuFont === 'custom') {
-        danmakuFontStyleEl = injectCSS(`
-          .bewly-design .bili-danmaku-x-dm, .bili-danmaku-x-dm-vip, .bili-danmaku-x-high-text, .bpx-player-adv-dm-wrap pre {
-            font-family: ${settings.value.danmakuFontFamily}, ${fallbackFontFamily} !important;
-          }
-        `)
-      }
-      else if (settings.value.danmakuFont === 'default') {
-        danmakuFontStyleEl?.remove()
-      }
+      if (!settings.value.adaptToOtherPageStyles || isLivePage())
+        return
+
+      const css = buildDanmakuFontCSS(settings.value.danmakuFont, settings.value.danmakuFontFamily)
+      if (css)
+        danmakuFontStyleEl = injectCSS(css)
     },
     { immediate: true },
   )

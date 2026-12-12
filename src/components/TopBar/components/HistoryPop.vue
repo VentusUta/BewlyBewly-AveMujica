@@ -386,6 +386,7 @@ function deleteHistoryItem(index: number, historyItem: HistoryItem) {
                 overflow="hidden"
                 text="ellipsis"
                 break-anywhere
+                lang="zh-CN"
               >
                 {{ historyItem.title }}
               </h3>
@@ -394,6 +395,7 @@ function deleteHistoryItem(index: number, historyItem: HistoryItem) {
                   :href="`https://space.bilibili.com/${historyItem.author_mid}`"
                   :title="historyItem.author_name"
                   type="topBar"
+                  lang="zh-CN"
                   truncate
                 >
                   {{ historyItem.author_name }}

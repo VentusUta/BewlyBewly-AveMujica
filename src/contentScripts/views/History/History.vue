@@ -368,6 +368,7 @@ function handleMouseEnter(item: HistoryItem) {
                     class="keep-two-lines"
                     overflow="hidden"
                     text="lg overflow-ellipsis"
+                    lang="zh-CN"
                   >
                     {{ historyItem.show_title ? historyItem.show_title : historyItem.title }}
                   </h3>
@@ -398,11 +399,13 @@ function handleMouseEnter(item: HistoryItem) {
                     rounded="1/2"
                     mr-2
                   >
-                  {{
-                    historyItem.author_name
-                      ? historyItem.author_name
-                      : historyItem.title
-                  }}
+                  <span lang="zh-CN">
+                    {{
+                      historyItem.author_name
+                        ? historyItem.author_name
+                        : historyItem.title
+                    }}
+                  </span>
                   <span
                     v-if="historyItem.live_status === 1"
                     text="$bew-theme-color"
