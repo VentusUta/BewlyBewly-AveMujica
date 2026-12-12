@@ -1,10 +1,10 @@
-import { LanguageType } from '~/enums/appEnums'
 import { settings } from '~/logic'
 import type { Settings } from '~/logic/storage'
-import { injectCSS } from '~/utils/main'
+import { injectCSS, isLivePage } from '~/utils/main'
 
 /* Add 'BewlyInternalResource' suffix to prevent conflict with local fonts. */
-const fontFaces = `
+function getFontFaces() {
+  return `
 /*
  * CJK Punctuation
  * - Middle dot (U+00B7)
@@ -95,22 +95,53 @@ const fontFaces = `
     src: url(${browser.runtime.getURL('/assets/fonts/EliksiroSans-VF.woff2')}) format(woff2) tech(variations);
 }
 `
+}
 
-const htmlLangs: Partial<Record<string, string>> = {
-  [LanguageType.Mandarin_CN]: 'zh-CN',
-  [LanguageType.Mandarin_TW]: 'zh-TW',
-  [LanguageType.Cantonese]: 'zh-HK',
+export function resolveBewlyFontFamily(customizeFont: Settings['customizeFont'], fontFamily: string): string | undefined {
+  if (customizeFont === 'recommend')
+    return 'var(--bew-fonts-recommend)'
+  if (customizeFont === 'recommend-new')
+    return 'var(--bew-fonts-recommend-new)'
+  if (customizeFont === 'custom')
+    return fontFamily.trim() || undefined
+  return undefined
+}
+
+const DANMAKU_FONT_SELECTOR = '.bewly-design :is(.bili-danmaku-x-dm, .bili-danmaku-x-dm-vip, .bili-danmaku-x-high-text, .bpx-player-adv-dm-wrap pre)'
+
+export function buildDanmakuFontCSS(danmakuFont: Settings['danmakuFont'], danmakuFontFamily: string): string | null {
+  if (danmakuFont === 'override') {
+    return `
+      ${DANMAKU_FONT_SELECTOR} {
+        font-family: var(--bew-font-family, var(--bew-fonts-default)), var(--bew-fonts-default) !important;
+      }
+    `
+  }
+
+  if (danmakuFont === 'custom') {
+    const customFont = danmakuFontFamily.trim()
+    const fontFamily = customFont
+      ? `${customFont}, var(--bew-fonts-default)`
+      : 'var(--bew-fonts-default)'
+    return `
+      ${DANMAKU_FONT_SELECTOR} {
+        font-family: ${fontFamily} !important;
+      }
+    `
+  }
+
+  return null
 }
 
 const preloadedFonts: Partial<Record<Settings['customizeFont'], [font: string, text?: string][]>> = {
   'recommend': [
-    ['1em "MiddleDotFont-BewlyInternalResource"', '·'],
+    ['1em "CJKPunctuation-BewlyInternalResource"', '·—'],
     ['1em "OldRoboto-BewlyInternalResource"'],
     ['500 1em "OldRoboto-BewlyInternalResource"'],
     ['1em "ShangguSansSCVF-BewlyInternalResource"'],
   ],
   'recommend-new': [
-    ['1em "MiddleDotFont-BewlyInternalResource"', '·'],
+    ['1em "CJKPunctuation-BewlyInternalResource"', '·—'],
     ['1em "OldRoboto-BewlyInternalResource"'],
     ['500 1em "OldRoboto-BewlyInternalResource"'],
     ['1em "EliksiroSans-BewlyInternalResource"'],
@@ -118,23 +149,17 @@ const preloadedFonts: Partial<Record<Settings['customizeFont'], [font: string, t
 }
 
 export function setupFonts() {
-  injectCSS(fontFaces)
+  injectCSS(getFontFaces())
 
   for (const [font, text] of preloadedFonts[settings.value.customizeFont] ?? [])
-    document.fonts.load(font, text).catch(() => {})
-
-  const applyLang = () => {
-    const language = settings.value.language
-    const lang = htmlLangs[language] ?? 'en'
-    if (language && document.documentElement.lang !== lang)
-      document.documentElement.lang = lang
-  }
-  watch(() => settings.value.language, applyLang, { immediate: true })
-  // bilibili's own scripts (e.g. on the search page) reset `<html lang>` after Bewly has set it
-  new MutationObserver(applyLang).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] })
+    document.fonts?.load(font, text)?.catch(() => {})
 
   watch(
-    [() => settings.value.customizeFont, () => settings.value.fontFamily],
+    [
+      () => settings.value.customizeFont,
+      () => settings.value.fontFamily,
+      () => settings.value.adaptToOtherPageStyles,
+    ],
     () => {
       // Set the default font family
       if ((settings.value.customizeFont === 'default'
@@ -144,23 +169,11 @@ export function setupFonts() {
         settings.value.fontFamily = `-apple-system, BlinkMacSystemFont, "Segoe UI", "Adwaita Sans", "Noto Sans", "Roboto Flex", Roboto, Cantarell, sans-serif, ui-sans-serif, system-ui, "Apple Color Emoji", "Twemoji Mozilla", "Noto Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", emoji`
       }
 
-      if (settings.value.customizeFont === 'recommend') {
-        document.documentElement.style.setProperty('--bew-font-family', 'var(--bew-fonts-recommend)')
-      }
-
-      if (settings.value.customizeFont === 'recommend-new') {
-        document.documentElement.style.setProperty('--bew-font-family', 'var(--bew-fonts-recommend-new)')
-      }
-
-      if (settings.value.customizeFont === 'custom') {
-        document.documentElement.style.setProperty('--bew-font-family', settings.value.fontFamily)
-      }
-
-      if (settings.value.customizeFont !== 'custom'
-        && settings.value.customizeFont !== 'recommend'
-        && settings.value.customizeFont !== 'recommend-new') {
+      const resolvedFontFamily = resolveBewlyFontFamily(settings.value.customizeFont, settings.value.fontFamily)
+      if (settings.value.adaptToOtherPageStyles && !isLivePage() && resolvedFontFamily)
+        document.documentElement.style.setProperty('--bew-font-family', resolvedFontFamily)
+      else
         document.documentElement.style.removeProperty('--bew-font-family')
-      }
     },
     { immediate: true },
   )

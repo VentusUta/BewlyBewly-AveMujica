@@ -12,6 +12,7 @@ import type { VideoPreviewResult } from '~/models/video/videoPreview'
 import { useMainStore } from '~/stores/mainStore'
 import api from '~/utils/api'
 import { getTvSign, TVAppKey } from '~/utils/authProvider'
+import { DEFAULT_BILI_CONTENT_LANG } from '~/utils/biliTranslation'
 import { skippableContentStyle } from '~/utils/contentVisibility'
 import { calcCurrentTime, calcTimeSince, numFormatter } from '~/utils/dataFormatter'
 import { getCSRF, removeHttpFromUrl } from '~/utils/main'
@@ -504,6 +505,7 @@ provide('getVideoType', () => props.type!)
                   class="keep-two-lines"
                   text="overflow-ellipsis $bew-text-1 lg"
                   cursor="pointer"
+                  :lang="video.titleLang || DEFAULT_BILI_CONTENT_LANG"
                 >
                   <a :href="videoUrl" target="_blank" :title="video.title">
                     {{ video.title }}
@@ -562,12 +564,14 @@ provide('getVideoType', () => props.type!)
                 <!-- Tag -->
                 <span
                   v-if="video.tag"
+                  :lang="DEFAULT_BILI_CONTENT_LANG"
                   text="$bew-theme-color" lh-6 p="x-2" rounded="$bew-radius" bg="$bew-theme-color-20"
                 >
                   {{ video.tag }}
                 </span>
                 <span
                   v-if="video.publishedTimestamp || video.capsuleText"
+                  :lang="video.publishedTimestamp ? undefined : DEFAULT_BILI_CONTENT_LANG"
                   bg="$bew-fill-1" p="x-2" rounded="$bew-radius" text="$bew-text-3" lh-6
                   mr-1
                 >

@@ -119,7 +119,7 @@ function handleMouseEnter(bangumi: Bangumi) {
                 {{ bangumi.evaluate }}
               </div>
               <template v-if="Array.isArray(bangumi.tags) && bangumi.tags?.length > 0">
-                <div flex="~ wrap" gap-2>
+                <div flex="~ wrap" gap-2 lang="zh-CN">
                   <span
                     v-for="tag in bangumi.tags"
                     :key="tag"
@@ -168,7 +168,7 @@ function handleMouseEnter(bangumi: Bangumi) {
           marginTop: horizontal ? '0' : '1rem',
         }"
       >
-        <p un-text="lg" mb-2>
+        <p un-text="lg" mb-2 lang="zh-CN">
           <a
             :href="bangumi.url" target="_blank"
             class="keep-two-lines"
@@ -181,7 +181,10 @@ function handleMouseEnter(bangumi: Bangumi) {
           <span v-if="bangumi.view" mr-4>{{ $t('common.view', { count: numFormatter(bangumi.view) }, bangumi.view) }}</span>
           <span v-if="bangumi.follow">{{ $t('common.anime_follow_count', { count: numFormatter(bangumi.follow) }, bangumi.follow) }}</span>
         </p>
-        <div text="sm $bew-text-2" flex flex-wrap gap-2 items-center>
+        <div
+          text="sm $bew-text-2" flex flex-wrap gap-2 items-center
+          lang="zh-CN"
+        >
           <div
             v-if="bangumi.capsuleText"
             text="$bew-theme-color" bg="$bew-theme-color-20"

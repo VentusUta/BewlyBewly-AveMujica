@@ -5,14 +5,13 @@ import type { InfiniteLoadResult } from '~/composables/useInfiniteList'
 import { useInfiniteList } from '~/composables/useInfiniteList'
 import { useToast } from '~/composables/useToast'
 import { getBiliTranslationParams } from '~/contentScripts/biliTranslation'
-import { LanguageType } from '~/enums/appEnums'
 import type { GridLayoutType } from '~/logic'
 import { accessKey, settings } from '~/logic'
 import type { AppForYouResult, Item as AppVideoItem } from '~/models/video/appForYou'
 import type { forYouResult, Item as VideoItem } from '~/models/video/forYou'
 import api from '~/utils/api'
 import { TVAppKey } from '~/utils/authProvider'
-import { getTranslatedTitle } from '~/utils/biliTranslation'
+import { getTranslatedTitle, getTranslatedTitleLang } from '~/utils/biliTranslation'
 import { isVerticalVideo } from '~/utils/uriParse'
 
 const props = defineProps<{
@@ -405,8 +404,8 @@ async function getAppRecommendVideos(signal: AbortSignal): Promise<InfiniteLoadR
 
     const response: AppForYouResult = await api.video.getAppRecommendVideos({
       access_key: accessKey.value,
-      s_locale: settings.value.language === LanguageType.Mandarin_TW || settings.value.language === LanguageType.Cantonese ? 'zh-Hant_TW' : 'zh-Hans_CN',
-      c_locate: settings.value.language === LanguageType.Mandarin_TW || settings.value.language === LanguageType.Cantonese ? 'zh-Hant_TW' : 'zh-Hans_CN',
+      s_locale: settings.value.biliTranslation === 'zh-Hant' ? 'zh-Hant_TW' : 'zh-Hans_CN',
+      c_locate: settings.value.biliTranslation === 'zh-Hant' ? 'zh-Hant_TW' : 'zh-Hans_CN',
       appkey: TVAppKey.appkey,
       idx: appVideoList.value.length > 0 ? appVideoList.value[appVideoList.value.length - 1].item?.idx : 1,
     })
@@ -509,6 +508,7 @@ defineExpose({
             id: video.item.id,
             duration: video.item.duration,
             title: getTranslatedTitle(video.item),
+            titleLang: getTranslatedTitleLang(video.item, settings.biliTranslation),
             cover: video.item.pic,
             author: {
               name: video.item.owner?.name || '',

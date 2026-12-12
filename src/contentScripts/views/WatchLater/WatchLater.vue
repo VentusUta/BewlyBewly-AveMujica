@@ -253,6 +253,7 @@ function handleMouseEnter(item: VideoItem) {
                     class="keep-two-lines"
                     overflow="hidden"
                     un-text="lg overflow-ellipsis"
+                    lang="zh-CN"
                     @click.stop.prevent="handleLinkClick(`https://www.bilibili.com/list/watchlater?bvid=${item.bvid}`)"
                   >
                     {{ item.title }}
@@ -281,7 +282,7 @@ function handleMouseEnter(item: VideoItem) {
                       rounded="1/2"
                       mr-2
                     >
-                    {{ item.owner.name }}
+                    <span lang="zh-CN">{{ item.owner.name }}</span>
                   </a>
                   <p display="block xl:none" text="$bew-text-3 sm" mt-auto mb-2>
                     {{
