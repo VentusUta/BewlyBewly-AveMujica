@@ -38,7 +38,7 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       # bun runs the tools' `#!/usr/bin/env node` bins with the system Node, so pin its version
       # bun 会用系统的 Node 运行各工具的 bin（vite、vitest、eslint 等），因此固定 Node 版本
@@ -47,8 +47,6 @@ jobs:
           node-version: 24
 
       - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.5
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
