@@ -165,7 +165,7 @@ async function checkGitHubRelease() {
               <div i-tabler:brand-github /> GitHub
             </a>
             <a
-              href="https://github.com/VentusUta/BewlyBewly-AveMujica/wiki/Third-Party-Software-Licenses" target="_blank"
+              href="https://github.com/VentusUta/BewlyBewly-AveMujica/wiki/%E7%AC%AC%E4%B8%89%E6%96%B9%E8%BD%AF%E4%BB%B6%E8%AE%B8%E5%8F%AF%E8%AF%81" target="_blank"
               class="link-card"
               bg="black dark:white !opacity-10 !hover:opacity-20"
               un-text="black dark:white"
