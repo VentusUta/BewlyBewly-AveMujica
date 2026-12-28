@@ -7,6 +7,7 @@ import { settings } from '~/logic'
 
 import BaseTopBar from './BaseTopBar.vue'
 import LiveChannelsPop from './components/LiveChannelsPop.vue'
+import LiveFollowingPop from './components/LiveFollowingPop.vue'
 import TopBarMomentsItem from './components/TopBarMomentsItem.vue'
 import TopBarNavItem from './components/TopBarNavItem.vue'
 import TopBarNotificationsItem from './components/TopBarNotificationsItem.vue'
@@ -56,7 +57,7 @@ defineExpose({
     <template #right-items="{ openNotificationsDrawer }">
       <TopBarMomentsItem />
 
-      <TopBarNavItem>
+      <TopBarNavItem popup-key="liveFollowing">
         <ALink
           href="https://link.bilibili.com/p/center/index#/user-center/follow/1"
           :title="$t('topbar.live_following')"
@@ -64,6 +65,10 @@ defineExpose({
         >
           <div i-mingcute:heart-line />
         </ALink>
+
+        <template #popover>
+          <LiveFollowingPop />
+        </template>
       </TopBarNavItem>
 
       <div

@@ -412,6 +412,8 @@ topbar:
     help_play: 幫我玩
     interactive: 互動玩法
     shopping: 購物
+  live_following_dropdown:
+    empty: 暫無追蹤的主播開播
   user_dropdown:
     money: 硬幣：
     b_coins: B幣：

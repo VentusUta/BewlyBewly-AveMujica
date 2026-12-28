@@ -31,6 +31,10 @@ const { apiMocks } = vi.hoisted(() => ({
     getUnreadMsg: vi.fn().mockResolvedValue({ code: 0, data: {} }),
     getUnreadDm: vi.fn().mockResolvedValue({ code: 0, data: { follow_unread: 0 } }),
     getWebAreaList: vi.fn().mockResolvedValue({ code: 0, data: { data: [] } }),
+    getFollowingLiveList: vi.fn().mockResolvedValue({
+      code: 0,
+      data: { list: [], live_count: 0, totalPage: 1, pageSize: 10, count: 0 },
+    }),
   },
 }))
 
@@ -74,7 +78,10 @@ vi.mock('~/utils/api', () => ({
       getUnreadMsg: apiMocks.getUnreadMsg,
       getUnreadDm: apiMocks.getUnreadDm,
     },
-    live: { getWebAreaList: apiMocks.getWebAreaList },
+    live: {
+      getWebAreaList: apiMocks.getWebAreaList,
+      getFollowingLiveList: apiMocks.getFollowingLiveList,
+    },
   },
 }))
 
@@ -490,6 +497,130 @@ describe('liveTopBar', () => {
 
     expect(container.querySelector('.sub-area-menu a[href*="parentAreaId=2&areaId=86"]')).not.toBeNull()
     expect(container.querySelector('.sub-area-menu a[href*="parentAreaId=3&"]')).toBeNull()
+  })
+
+  it('opens LiveFollowingPop on hover, renders live streamers only, and paginates until offline items', async () => {
+    vi.useFakeTimers()
+    apiMocks.getFollowingLiveList.mockClear()
+
+    const makeRoom = (roomid: number, liveStatus: number) => ({
+      roomid,
+      uid: roomid * 10,
+      uname: `主播${roomid}`,
+      title: `直播间标题${roomid}`,
+      face: `https://i0.hdslb.com/bfs/face/${roomid}.jpg`,
+      live_status: liveStatus,
+      area_name: '分区旧',
+      area_name_v2: `分区${roomid}`,
+      text_small: `${roomid}人看过`,
+      room_cover: `http://i0.hdslb.com/bfs/live/cover-${roomid}.jpg`,
+    })
+
+    const page1Items = Array.from({ length: 10 }, (_, idx) => makeRoom(100 + idx, 1))
+    const page2Items = [
+      makeRoom(109, 1), // duplicate from page 1
+      makeRoom(110, 1),
+      makeRoom(111, 0), // offline, should be excluded and stop further pagination
+    ]
+
+    apiMocks.getFollowingLiveList
+      .mockResolvedValueOnce({
+        code: 0,
+        data: { list: page1Items, live_count: 11, totalPage: 3, pageSize: 10, count: 25 },
+      })
+      .mockResolvedValueOnce({
+        code: 0,
+        data: { list: page2Items, live_count: 11, totalPage: 3, pageSize: 10, count: 25 },
+      })
+
+    const container = mountLiveTopBar()
+    await vi.advanceTimersByTimeAsync(1)
+    await nextTick()
+
+    const followLink = container.querySelector<HTMLAnchorElement>(
+      '.top-bar-nav .nav-items > div:first-child a[href="https://link.bilibili.com/p/center/index#/user-center/follow/1"]',
+    )!
+    const followNavItem = followLink.closest('.nav-item')!
+    expect(apiMocks.getFollowingLiveList).not.toHaveBeenCalled()
+
+    followNavItem.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }))
+    await vi.advanceTimersByTimeAsync(360)
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(1)
+    await nextTick()
+
+    expect(apiMocks.getFollowingLiveList).toHaveBeenCalledTimes(1)
+    expect(apiMocks.getFollowingLiveList).toHaveBeenCalledWith({ page: 1, page_size: 10 })
+    expect(followNavItem.classList.contains('active')).toBe(true)
+
+    const popover = followNavItem.querySelector<HTMLElement>('.bew-popover > div')!
+    expect(popover).not.toBeNull()
+    expect(popover.textContent).toContain('11')
+    expect(popover.querySelector('header a[href="https://link.bilibili.com/p/center/index#/user-center/follow/1"]')).not.toBeNull()
+
+    const initialCards = Array.from(popover.querySelectorAll<HTMLAnchorElement>(':scope > main a'))
+    expect(initialCards).toHaveLength(10)
+    expect(initialCards[0].getAttribute('href')).toBe('https://live.bilibili.com/100')
+    expect(initialCards[0].textContent).toContain('直播间标题100')
+    expect(initialCards[0].textContent).toContain('主播100')
+    expect(initialCards[0].textContent).toContain('分区100')
+    expect(initialCards[0].textContent).toContain('100人看过')
+    const firstCover = initialCards[0].querySelector('img')!
+    expect(firstCover.getAttribute('src')).toBe('//i0.hdslb.com/bfs/live/cover-100.jpg@256w_144h_1c')
+
+    Object.defineProperty(popover, 'clientHeight', { configurable: true, value: 400 })
+    Object.defineProperty(popover, 'scrollHeight', { configurable: true, value: 800 })
+    Object.defineProperty(popover, 'scrollTop', { configurable: true, value: 390 })
+    popover.dispatchEvent(new Event('scroll'))
+    await vi.advanceTimersByTimeAsync(1)
+    await nextTick()
+
+    expect(apiMocks.getFollowingLiveList).toHaveBeenCalledTimes(2)
+    expect(apiMocks.getFollowingLiveList).toHaveBeenLastCalledWith({ page: 2, page_size: 10 })
+
+    const allCards = Array.from(popover.querySelectorAll<HTMLAnchorElement>(':scope > main a'))
+    expect(allCards).toHaveLength(11)
+    expect(allCards.map(a => a.getAttribute('href'))).toContain('https://live.bilibili.com/110')
+    expect(allCards.map(a => a.getAttribute('href'))).not.toContain('https://live.bilibili.com/111')
+
+    // Scrolling again after reaching offline items does not trigger page 3
+    popover.dispatchEvent(new Event('scroll'))
+    await vi.advanceTimersByTimeAsync(1)
+    await nextTick()
+    expect(apiMocks.getFollowingLiveList).toHaveBeenCalledTimes(2)
+  })
+
+  it('shows empty state in LiveFollowingPop when no followed streamers are live', async () => {
+    vi.useFakeTimers()
+    apiMocks.getFollowingLiveList.mockReset()
+    apiMocks.getFollowingLiveList.mockResolvedValueOnce({
+      code: 0,
+      data: {
+        list: [{ roomid: 200, uid: 2000, uname: '未开播', title: '休息中', face: '', live_status: 0, room_cover: '' }],
+        live_count: 0,
+        totalPage: 1,
+        pageSize: 10,
+        count: 1,
+      },
+    })
+
+    const container = mountLiveTopBar()
+    await vi.advanceTimersByTimeAsync(1)
+    await nextTick()
+
+    const followNavItem = container.querySelector<HTMLAnchorElement>(
+      '.top-bar-nav .nav-items > div:first-child a[href="https://link.bilibili.com/p/center/index#/user-center/follow/1"]',
+    )!.closest('.nav-item')!
+
+    followNavItem.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }))
+    await vi.advanceTimersByTimeAsync(360)
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(1)
+    await nextTick()
+
+    const popover = followNavItem.querySelector<HTMLElement>('.bew-popover > div')!
+    expect(popover.querySelectorAll(':scope > main a')).toHaveLength(0)
+    expect(popover.querySelector('img[src="/assets/empty.png"]')).not.toBeNull()
   })
 
   it('applies force-white-icon immediately on pre-existing dark body and light-to-dark switch while debouncing dark-to-light', async () => {
