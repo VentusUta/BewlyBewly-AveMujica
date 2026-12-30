@@ -419,8 +419,6 @@ topbar:
     help_play: Help Me Play
     interactive: Interactive
     shopping: Shopping
-  live_following_dropdown:
-    empty: No followed streamers live
   user_dropdown:
     money: 'Money: '
     b_coins: 'B-coins: '

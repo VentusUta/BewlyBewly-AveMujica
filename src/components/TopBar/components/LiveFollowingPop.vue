@@ -170,7 +170,6 @@ onUnmounted(() => {
 
       <Empty
         v-if="!isLoading && liveList.length === 0"
-        :description="$t('topbar.live_following_dropdown.empty')"
         pos="absolute top-0 left-0"
         bg="$bew-content"
         z="0"

@@ -621,6 +621,7 @@ describe('liveTopBar', () => {
     const popover = followNavItem.querySelector<HTMLElement>('.bew-popover > div')!
     expect(popover.querySelectorAll(':scope > main a')).toHaveLength(0)
     expect(popover.querySelector('img[src="/assets/empty.png"]')).not.toBeNull()
+    expect(popover.querySelector(':scope > main span')).toBeNull()
   })
 
   it('applies force-white-icon immediately on pre-existing dark body and light-to-dark switch while debouncing dark-to-light', async () => {
