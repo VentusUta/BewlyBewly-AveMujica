@@ -89,7 +89,6 @@ function cleanUrl(url) {
       return urlObj.toString()
         .replace(/([^:])\/\//g, '$1/')
         .replace(/%3D/gi, '=')
-        .replace(/%26/g, '&')
     }
   }
   catch {
