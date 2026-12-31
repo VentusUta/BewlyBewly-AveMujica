@@ -134,7 +134,7 @@ export interface Settings {
 
 export const originalSettings: Settings = {
   touchScreenOptimization: false,
-  enableGridLayoutSwitcher: false,
+  enableGridLayoutSwitcher: true,
   enableHorizontalScrolling: false,
 
   language: '',
